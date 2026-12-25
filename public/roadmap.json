@@ -1,0 +1,7 @@
+{
+  "entries": [
+    { "title": "Now", "items": ["Organize the Cardinal engine into smaller pieces, with a stylesheet for each skin"] },
+    { "title": "Next", "items": ["Pinboard engine", "Parallax engine"] },
+    { "title": "Later", "items": ["More detailed Cardinal skins"] }
+  ]
+}
