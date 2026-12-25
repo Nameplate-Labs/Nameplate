@@ -1,4 +1,6 @@
-export interface User { id: string }
+import { generateNId } from "./nid";
+
+export interface User { id: string; n_id: string }
 
 const cookie = (req: Request, key: string) => req.headers.get("cookie")?.match(new RegExp(`(?:^|; )${key}=([^;]+)`))?.[1];
 const set = (key: string, value: string, age: number) => `${key}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${age}`;
@@ -12,6 +14,19 @@ export async function currentUser(req: Request, env: Env): Promise<User | null> 
   const id = cookie(req, "session");
   return id ? env.DB.prepare("SELECT users.* FROM sessions JOIN users ON users.id = sessions.user_id WHERE sessions.id = ? AND expires > ?")
     .bind(id, Date.now()).first<User>() : null;
+}
+
+async function createUser(env: Env, id: string) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      await env.DB.prepare("INSERT INTO users (id, n_id) VALUES (?, ?)").bind(id, generateNId()).run();
+      return;
+    } catch (e) {
+      const msg = (e as Error).message ?? "";
+      if (msg.includes("users.id")) return;
+      if (!msg.includes("users.n_id") || attempt === 4) throw e;
+    }
+  }
 }
 
 export async function auth(req: Request, env: Env, url: URL): Promise<Response | null> {
@@ -35,9 +50,7 @@ export async function auth(req: Request, env: Env, url: URL): Promise<Response |
   const me = await fetch("https://discord.com/api/users/@me", { headers: { authorization: `Bearer ${token.access_token}` } }).then(r => r.ok ? r.json<{ id?: string }>() : null);
   if (!me?.id) return new Response("Discord sign-in failed.", { status: 401 });
   const session = crypto.randomUUID(), age = 30 * 86400;
-  await env.DB.batch([
-    env.DB.prepare("INSERT OR IGNORE INTO users (id) VALUES (?)").bind(me.id),
-    env.DB.prepare("INSERT INTO sessions (id, user_id, expires) VALUES (?, ?, ?)").bind(session, me.id, Date.now() + age * 1000)
-  ]);
+  await createUser(env, me.id);
+  await env.DB.prepare("INSERT INTO sessions (id, user_id, expires) VALUES (?, ?, ?)").bind(session, me.id, Date.now() + age * 1000).run();
   return go("/editor", [set("session", session, age), set("state", "", 0)]);
 }
