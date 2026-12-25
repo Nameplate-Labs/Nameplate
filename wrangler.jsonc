@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "nameplate",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "keep_vars": true,
+  "assets": { "directory": "public" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "nameplate", "database_id": "38b6402f-8384-4cd3-8c95-dcdd24aebce7" }
+  ]
+}
