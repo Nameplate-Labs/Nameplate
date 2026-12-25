@@ -12,19 +12,20 @@
 <style>
 :root{--ink:#111;--paper:#fffdf5;--yellow:#ffd60a;--red:#e63946;--blue:#2f80ed;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:#f3e6c4 radial-gradient(#0000001f 1.5px,transparent 2px) 0 0/14px 14px;color:var(--ink);font:700 18px/1.5 "Comic Neue","Comic Sans MS",cursive}
+body{margin:0;background:#f3e6c4 radial-gradient(#0000001f 1.5px,transparent 2px) 0 0/14px 14px;color:var(--ink);font:700 18px/1.5 "Comic Neue","Comic Sans MS",cursive;overflow-x:hidden}
 main,footer{width:min(1040px,92%);margin:auto}
 h1,h2,h3,.btn,.tag{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.04em;line-height:1.05}
-h1{font-size:clamp(44px,7vw,76px);margin:0 0 16px;color:#fff;-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink),7px 7px 0 var(--red)}
-h2{font-size:40px;margin:0 0 20px}
-h3{font-size:28px;margin:0 0 6px}
+h1{font-size:clamp(38px,7vw,76px);margin:0 0 16px;color:#fff;-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink),7px 7px 0 var(--red)}
+h2{font-size:clamp(30px,5vw,40px);margin:0 0 20px}
+h3{font-size:clamp(22px,4vw,28px);margin:0 0 6px}
+p{font-size:16px}
 section{margin:56px 0}
 .panel{position:relative;background:var(--paper);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:28px}
 .tag{display:inline-block;background:var(--yellow);border:3px solid var(--ink);padding:4px 12px;font-size:20px;rotate:-2deg}
 .hero{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center;margin-top:32px}
-.btn{display:inline-block;background:var(--red);color:#fff;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:12px 24px;font-size:26px;text-decoration:none}
+.btn{display:inline-block;background:var(--red);color:#fff;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:12px 24px;font-size:26px;text-decoration:none;cursor:pointer}
 .btn:hover,.btn:focus-visible{translate:2px 2px;box-shadow:3px 3px 0 var(--ink)}
-.fan{position:relative;height:380px}
+.fan{position:relative;height:380px;max-width:100%}
 .card{position:absolute;left:50%;top:20px;width:220px;height:310px;margin-left:-110px;background:var(--paper);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:12px;transform-origin:50% 120%;transition:rotate .35s,translate .35s}
 .card div{height:170px;margin:10px 0;border:3px solid var(--ink);display:grid;place-items:center;font:64px Bangers,Impact,sans-serif;color:#fff;text-shadow:3px 3px 0 var(--ink);background:var(--blue)}
 .card b{font:26px Bangers,Impact,sans-serif}
@@ -37,11 +38,40 @@ section{margin:56px 0}
 .fan:hover .card:nth-child(3){translate:0 -16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
 .skins{display:flex;flex-wrap:wrap;gap:14px;padding:0;list-style:none}
-.skins li{border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:8px 16px;background:var(--c);color:var(--t,#fff)}
+.skins button{font:inherit;font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.04em;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:8px 18px;font-size:20px;background:var(--c);color:var(--t,#fff);cursor:pointer}
+.skins button:hover,.skins button:focus-visible{translate:2px 2px;box-shadow:2px 2px 0 var(--ink)}
+.skins button:active{translate:4px 4px;box-shadow:0 0 0 var(--ink)}
 details{margin:12px 0;border-bottom:3px dashed var(--ink);padding-bottom:10px}
 summary{cursor:pointer;font-size:20px}
 footer{text-align:center;padding:16px 0 40px}
-@media(max-width:760px){.hero{grid-template-columns:1fr}}
+
+/* ---- Construction tape ---- */
+.tape{position:relative;overflow:hidden;height:46px;background:repeating-linear-gradient(-45deg,var(--yellow) 0 34px,var(--ink) 34px 68px);border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);box-shadow:0 2px 0 #fff6 inset,0 -2px 0 #0004 inset;margin:0}
+.tape span{position:absolute;left:0;top:0;height:100%;width:max-content;display:flex;align-items:center;white-space:nowrap;font:400 22px/1 Bangers,Impact,sans-serif;letter-spacing:.12em;color:#fff;-webkit-text-stroke:1.5px var(--ink);text-shadow:2px 2px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink);animation:tape-scroll 14s linear infinite}
+.tape span i{font-style:normal;display:inline-block;padding:0 28px}
+@keyframes tape-scroll{from{translate:0 0}to{translate:-50% 0}}
+@media(prefers-reduced-motion:reduce){.tape span{animation:none}}
+
+/* ---- Coming soon section ---- */
+.coming-soon{position:relative;isolation:isolate}
+.coming-soon .blurred{filter:blur(5px) saturate(1.1);user-select:none;pointer-events:none}
+.coming-soon .cover{position:absolute;inset:0;z-index:1;display:grid;place-items:center;text-align:center;gap:10px;padding:20px;background:#f3e6c4b3}
+.coming-soon .cover .tag{font-size:clamp(20px,4vw,30px);rotate:-3deg}
+.coming-soon .cover p{max-width:36ch;margin:0}
+
+@media(max-width:760px){
+  .hero{grid-template-columns:1fr;text-align:center}
+  .hero .btn{display:block;margin:0 auto}
+  .fan{height:300px}
+  .card{width:min(220px,62vw);height:min(310px,86vw)}
+  section{margin:40px 0}
+  .panel{padding:20px}
+  .skins{justify-content:center}
+}
+@media(max-width:420px){
+  .btn{font-size:22px;padding:10px 18px}
+  .tag{font-size:16px}
+}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
@@ -73,8 +103,8 @@ footer{text-align:center;padding:16px 0 40px}
 <section class="panel">
   <h2>Pick your skin</h2>
   <ul class="skins">
-    <li style="--c:#111">Black</li><li style="--c:#d9b45a;--t:#111">Gold</li><li style="--c:#c3ccd8;--t:#111">Silver</li><li style="--c:#b4303f">Crimson</li>
-    <li style="--c:#1f8a62">Emerald</li><li style="--c:#f2a7a6;--t:#111">Rosé</li><li style="--c:#6f4bb0">Amethyst</li><li style="--c:#ffd60a;--t:#111">Comic</li>
+    <li><button type="button" style="--c:#111">Black</button></li><li><button type="button" style="--c:#d9b45a;--t:#111">Gold</button></li><li><button type="button" style="--c:#c3ccd8;--t:#111">Silver</button></li><li><button type="button" style="--c:#b4303f">Crimson</button></li>
+    <li><button type="button" style="--c:#1f8a62">Emerald</button></li><li><button type="button" style="--c:#f2a7a6;--t:#111">Rosé</button></li><li><button type="button" style="--c:#6f4bb0">Amethyst</button></li><li><button type="button" style="--c:#ffd60a;--t:#111">Comic</button></li>
   </ul>
 </section>
 
@@ -85,6 +115,27 @@ footer{text-align:center;padding:16px 0 40px}
   <details><summary>Do I need to code?</summary><p>No. You edit your page in the browser.</p></details>
 </section>
 </main>
+
+<div class="tape" aria-hidden="true"><span><i>CAUTION — MORE ENGINES UNDER CONSTRUCTION</i><i>CAUTION — MORE ENGINES UNDER CONSTRUCTION</i></span></div>
+
+<main>
+<section class="panel coming-soon">
+  <div class="blurred">
+    <h2>New engines, soon</h2>
+    <div class="grid">
+      <div class="panel"><h3>Parallax</h3><p>A scrolling, layered page for a portfolio or a project — depth instead of a flat deck.</p></div>
+      <div class="panel"><h3>Pinboard</h3><p>A corkboard of pinned notes, photos and links, arranged your way.</p></div>
+    </div>
+  </div>
+  <div class="cover">
+    <span class="tag">Coming soon</span>
+    <p>Parallax and Pinboard are in the works — new page engines alongside Cardinal.</p>
+  </div>
+</section>
+</main>
+
+<div class="tape" aria-hidden="true"><span><i>CAUTION — MORE ENGINES UNDER CONSTRUCTION</i><i>CAUTION — MORE ENGINES UNDER CONSTRUCTION</i></span></div>
+
 <footer><span class="tag">Made with Nameplate</span></footer>
 </body>
 </html>
