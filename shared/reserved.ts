@@ -1,5 +1,5 @@
 export const RESERVED = new Set(`
-home index app editor edit preview live new create dashboard settings account profile profiles me user users
+home index app editor edit preview live new create onboarding dashboard settings account profile profiles me user users
 login logout signin signout signup register auth oauth callback session discord verify
 nameplate cardinal pinboard parallax shared engine engines api cdn static assets public media uploads files img images js css fonts
 terms privacy cookies legal dmca copyright about help support contact docs faq blog news status roadmap changelog pricing billing premium
