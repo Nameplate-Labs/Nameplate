@@ -6,10 +6,10 @@ import { isAllowedName, normalizeName } from "../shared/reserved";
 interface Page { name: string; user_id: string; type: string; draft: string; published: string | null }
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
-const notFound = () => html('<title>Not found | Nameplate</title><meta name="robots" content="noindex"><h1>Page not found</h1><a href="/">Home</a>', 404);
+const notFound = () => html('<title>Not found | Nameplate</title><link rel="stylesheet" href="/comic.css"><meta name="robots" content="noindex"><h1>Page not found</h1><a href="/">Home</a>', 404);
 const page = (env: Env, name: string) => env.DB.prepare("SELECT * FROM pages WHERE name = ?").bind(name).first<Page>();
 
-const claimForm = () => html(`<title>Pick your name | Nameplate</title><meta name="robots" content="noindex">
+const claimForm = () => html(`<title>Pick your name | Nameplate</title><link rel="stylesheet" href="/comic.css"><meta name="robots" content="noindex">
 <h1>Pick your name</h1><form id="f"><input name="n" required pattern="[a-z0-9][a-z0-9_\\-]{2,19}"> <button>Claim</button></form><p id="m"></p>
 <script>f.onsubmit=async e=>{e.preventDefault();const r=await fetch("/api/claim",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:f.n.value})});const d=await r.json();if(r.ok)location="/editor/"+d.name;else m.textContent=d.error}</script>`);
 
