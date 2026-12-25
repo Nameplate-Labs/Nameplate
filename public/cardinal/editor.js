@@ -34,11 +34,13 @@ sides[0].querySelectorAll("[data-k],[data-fl]").forEach(el=>{if(el.dataset.k==="
 sides[0].querySelectorAll(".move").forEach((m,i)=>m.insertAdjacentHTML("beforeend",`<button class="x" data-rm="${i}" aria-label="Remove move">×</button>`));
 sides[0].querySelectorAll(".foot>div").forEach((d,i)=>d.insertAdjacentHTML("beforeend",`<button class="x" data-rf="${i}" aria-label="Remove footer item">×</button>`));
 const face=sides[1].querySelector(".face");
-if(b.type==="text"){const full=face.querySelector(".full"),ta=document.createElement("textarea");ta.value=b.md||"";ta.setAttribute("aria-label","Markdown");full.before(ta);
-ta.onfocus=()=>before=snap();ta.oninput=()=>{b.md=ta.value;full.innerHTML=ctx.markdown(b.md)};ta.onblur=()=>{if(snap()!==before)push(before)}}
+if(b.type==="text"){const btn=document.createElement("button");btn.type="button";btn.className="edit-text-btn";btn.textContent="Edit text";
+btn.onclick=async()=>{const prev=snap(),next=await editText(b.md||"");if(next==null)return;b.md=next;if(snap()===prev)return;push(prev);show(card.id)};
+face.prepend(btn)}
 const q=a=>ui.querySelector(`[data-a=${a}]`),at=find(card.id);
 q("type").textContent=card.cards?"Make Standard":"Make Special";q("type").disabled=!card.cards&&at.depth>=ctx.maxDepth;
-q("section").hidden=!card.cards;q("back_").hidden=!at.depth;q("undo").disabled=!history.length}
+q("section").hidden=!card.cards;q("back_").hidden=!at.depth;q("undo").disabled=!history.length;
+q("move").disabled=(card.moves?.length??0)>=3}
 
 flip.addEventListener("focusin",e=>{if(card&&e.target.isContentEditable)before=snap()});
 flip.addEventListener("input",e=>{const el=e.target;if(!card||!el.isContentEditable)return;const text=el.textContent.trim();
@@ -53,6 +55,27 @@ if(d.rf!=null)change(()=>{delete card.footer[Object.keys(card.footer)[d.rf]]})})
 function ask(html,buttons){pop.innerHTML=`<form method="dialog">${html}<menu>${buttons.map(([v,l])=>`<button value="${v}">${l}</button>`).join("")}</menu></form>`;pop.returnValue="";pop.showModal();
 return new Promise(r=>pop.onclose=()=>r([pop.returnValue,Object.fromEntries(new FormData(pop.firstChild))]))}
 const field=(n,v="")=>`<label>${n}<input name="${n}" value="${esc(v)}"></label>`;
+
+function editText(initial){
+pop.innerHTML=`<form method="dialog" class="mdform"><div class="mdbar">
+<button type="button" data-fmt="bold" aria-label="Bold"><b>B</b></button>
+<button type="button" data-fmt="italic" aria-label="Italic"><i>I</i></button>
+<button type="button" data-fmt="link" aria-label="Insert link">Link</button>
+<button type="button" data-fmt="button" aria-label="Insert button">Button</button>
+</div><textarea name="md" class="mdedit" aria-label="Markdown">${esc(initial)}</textarea>
+<menu><button value="save">Save</button><button value="">Cancel</button></menu></form>`;
+const ta=pop.querySelector(".mdedit");
+const wrap=(open,close=open)=>{const s=ta.selectionStart,e=ta.selectionEnd,v=ta.value;
+ta.value=v.slice(0,s)+open+v.slice(s,e)+close+v.slice(e);ta.selectionStart=s+open.length;ta.selectionEnd=e+open.length;ta.focus()};
+pop.querySelectorAll("[data-fmt]").forEach(b=>b.onclick=()=>{const f=b.dataset.fmt,s=ta.selectionStart,e=ta.selectionEnd,v=ta.value;
+if(f==="bold")wrap("**");
+else if(f==="italic")wrap("*");
+else if(f==="link"){const sel=v.slice(s,e)||"link text",ins=`[${sel}](url)`;ta.value=v.slice(0,s)+ins+v.slice(e);
+const at=s+sel.length+3;ta.selectionStart=at;ta.selectionEnd=at+3;ta.focus()}
+else if(f==="button"){const ins="[[button: Label | action:name]]";ta.value=v.slice(0,s)+ins+v.slice(s);
+const at=s+"[[button: ".length;ta.selectionStart=at;ta.selectionEnd=at+5;ta.focus()}});
+pop.returnValue="";pop.showModal();ta.focus();ta.selectionStart=ta.selectionEnd=ta.value.length;
+return new Promise(r=>pop.onclose=()=>r(pop.returnValue==="save"?ta.value:null))}
 const blank=()=>ctx.normalize({name:"New card",art:"?",hp:100,back:{type:"text",md:"Write here."}});
 
 const actions={
@@ -73,7 +96,7 @@ async art(){const a=typeof card.art==="object"?card.art:{};const [v,f]=await ask
 if(v)change(()=>{card.art=f.url||f.path?{url:f.url,path:f.path}:f.text})},
 async back(){const b=card.back;const [v,f]=await ask("<p>Back of the card. URL and path are for images.</p>"+field("url",b.url)+field("path",b.path),[["text","Text"],["image","Image"],["default","Compass"],["","Cancel"]]);
 if(v)change(()=>{card.back=v==="text"?{type:v,md:b.md||"Write here."}:v==="image"?{type:v,url:f.url,path:f.path}:{type:v}})},
-move:()=>change(()=>{card.moves.push({name:"New move",value:"10",text:"Describe it."})}),
+move:()=>change(()=>{if(card.moves.length>=3)return;card.moves.push({name:"New move",value:"10",text:"Describe it."})}),
 foot:()=>change(()=>{let n=1;while(`Label ${n}` in card.footer)n++;card.footer={...card.footer,[`Label ${n}`]:"Value"}}),
 order:()=>grid(),
 undo(){const h=history.pop();if(!h)return;ctx.root=JSON.parse(h.data);save();show(h.id)},
