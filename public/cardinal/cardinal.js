@@ -13,7 +13,7 @@ const MARKUP=`<main id="deck"></main>
     </svg>
   </button>
 
-<div id="panel" class="panel" role="dialog" aria-label="Settings" hidden><h2>Settings</h2><div class="subhead">Cards</div><div class="field"><span>Skins</span><div class="select" data-key="finish"><button type="button" class="select-btn" aria-expanded="false"><span>Black</span><span>▾</span></button><ul class="select-list" role="listbox" hidden><li role="option" data-val="Black" aria-selected="true">Black</li><li role="option" data-val="Gold" aria-selected="false">Gold</li><li role="option" data-val="Silver" aria-selected="false">Silver</li><li role="option" data-val="Crimson" aria-selected="false">Crimson</li><li role="option" data-val="Emerald" aria-selected="false">Emerald</li><li role="option" data-val="Rosé" aria-selected="false">Rosé</li><li role="option" data-val="Amethyst" aria-selected="false">Amethyst</li><li role="option" data-val="Comic" aria-selected="false">Comic</li></ul></div></div><div class="field"><span>Arrangement</span><div class="select" data-key="mode"><button type="button" class="select-btn" aria-expanded="false"><span>Stack</span><span>▾</span></button><ul class="select-list" role="listbox" hidden><li role="option" data-val="Stack" aria-selected="true">Stack</li><li role="option" data-val="Fan" aria-selected="false">Fan</li><li role="option" data-val="Spread" aria-selected="false">Spread</li><li role="option" data-val="Pile" aria-selected="false">Pile</li></ul></div></div><div class="subhead">Effects</div><label class="field"><span>Tilt</span><input type="range" data-key="tilt" min="0" max="30" value="16"><div class="scale"><span>Flat</span><span>Deep</span></div></label><label class="field"><span>Edge glow</span><input type="range" data-key="glow" min="0" max="80" value="25"><div class="scale"><span>Off</span><span>Bright</span></div></label><label class="field"><span>Card size</span><input type="range" data-key="size" min="70" max="100" value="100"><div class="scale"><span>Small</span><span>Large</span></div></label><label class="field toggle"><span>Moving edge</span><input type="checkbox" data-key="motion" checked><span class="switch"></span></label><button type="button" id="resetBtn" class="reset-btn">Reset to defaults</button></div>`;
+<div id="panel" class="panel" role="dialog" aria-label="Settings" hidden><h2>Settings</h2><div class="subhead">Cards</div><div class="field"><span>Skins</span><div class="pillrow" data-key="finish" role="radiogroup" aria-label="Skins"><button type="button" class="pill" data-val="Black" style="--pill-c:#8fc8ff" aria-pressed="true"><i class="dot"></i>Black</button><button type="button" class="pill" data-val="Gold" style="--pill-c:#d9b45a" aria-pressed="false"><i class="dot"></i>Gold</button><button type="button" class="pill" data-val="Silver" style="--pill-c:#c3ccd8" aria-pressed="false"><i class="dot"></i>Silver</button><button type="button" class="pill" data-val="Crimson" style="--pill-c:#e0606f" aria-pressed="false"><i class="dot"></i>Crimson</button><button type="button" class="pill" data-val="Emerald" style="--pill-c:#52c995" aria-pressed="false"><i class="dot"></i>Emerald</button><button type="button" class="pill" data-val="Rosé" style="--pill-c:#f2a7a6" aria-pressed="false"><i class="dot"></i>Rosé</button><button type="button" class="pill" data-val="Amethyst" style="--pill-c:#ad87ee" aria-pressed="false"><i class="dot"></i>Amethyst</button><button type="button" class="pill" data-val="Comic" style="--pill-c:#e63946" aria-pressed="false"><i class="dot"></i>Comic</button></div></div><div class="field"><span>Arrangement</span><div class="pillrow" data-key="mode" role="radiogroup" aria-label="Arrangement"><button type="button" class="pill" data-val="Stack" aria-pressed="true">Stack</button><button type="button" class="pill" data-val="Fan" aria-pressed="false">Fan</button><button type="button" class="pill" data-val="Spread" aria-pressed="false">Spread</button><button type="button" class="pill" data-val="Pile" aria-pressed="false">Pile</button></div></div><div class="subhead">Effects</div><label class="field"><span>Tilt</span><input type="range" data-key="tilt" min="0" max="30" value="16"><div class="scale"><span>Flat</span><span>Deep</span></div></label><label class="field"><span>Edge glow</span><input type="range" data-key="glow" min="0" max="80" value="25"><div class="scale"><span>Off</span><span>Bright</span></div></label><label class="field"><span>Card size</span><input type="range" data-key="size" min="70" max="100" value="100"><div class="scale"><span>Small</span><span>Large</span></div></label><label class="field toggle"><span>Moving edge</span><input type="checkbox" data-key="motion" checked><span class="switch"></span></label><button type="button" id="resetBtn" class="reset-btn">Reset to defaults</button></div>`;
 
 function create(target,config){
 const host=typeof target==="string"?document.querySelector(target):target;
@@ -213,36 +213,27 @@ load(root);
     chk.addEventListener('change', () => update(chk.dataset.key, chk.checked));
   });
 
-  panel.querySelectorAll('.select').forEach(sel => {
-    const btn = sel.querySelector('.select-btn');
-    const list = sel.querySelector('.select-list');
+  const pillRows = {};
+  panel.querySelectorAll('.pillrow').forEach(row => {
+    const key = row.dataset.key;
     const setVal = val => {
-      btn.firstElementChild.textContent = val;
-      list.querySelectorAll('li').forEach(li => li.setAttribute('aria-selected', li.dataset.val === val));
-      update(sel.dataset.key, val);
+      row.querySelectorAll('.pill').forEach(p => p.setAttribute('aria-pressed', p.dataset.val === val));
+      update(key, val);
     };
-    sel.setVal = setVal;
-    btn.addEventListener('click', () => {
-      const open = list.hidden;
-      list.hidden = !open;
-      btn.setAttribute('aria-expanded', open);
-    });
-    list.addEventListener('click', e => {
-      const li = e.target.closest('li');
-      if (!li) return;
-      setVal(li.dataset.val);
-      list.hidden = true;
-      btn.setAttribute('aria-expanded', false);
+    pillRows[key] = setVal;
+    row.addEventListener('click', e => {
+      const p = e.target.closest('.pill');
+      if (p) setVal(p.dataset.val);
     });
   });
 
-  if (config.skin) panel.querySelector('[data-key="finish"]').setVal(config.skin);
+  if (config.skin) pillRows.finish?.(config.skin);
 
   document.getElementById('resetBtn').addEventListener('click', () => {
     Object.entries(DEFAULTS).forEach(([k, v]) => {
+      if (pillRows[k]) { pillRows[k](v); return; }
       const input = panel.querySelector(`[data-key="${k}"]`);
-      if (input.classList.contains('select')) input.setVal(v);
-      else if (input.type === 'checkbox') { input.checked = v; update(k, v); }
+      if (input.type === 'checkbox') { input.checked = v; update(k, v); }
       else { input.value = v; update(k, v); }
     });
   });
