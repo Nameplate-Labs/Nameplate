@@ -50,7 +50,7 @@ function normalize(c,where="card",depth=0){
 if(!c||!c.name)throw new Error(`Cardinal: ${where} needs a "name"`);
 if(c.cards&&depth>=maxDepth)throw new Error(`Cardinal: ${where} is nested deeper than nestingDepth ${maxDepth}`);
 const cards=c.cards?.length?c.cards.map((x,i)=>normalize(x,`${where}.cards[${i}]`,depth+1)):undefined;
-return{...c,id:c.id??newId(),name:String(c.name),pill:c.pill??(cards?"Special":"Standard"),moves:c.moves??[],footer:c.footer??{},back:c.back??{type:"default"},cards}}
+return{...c,id:c.id??newId(),name:String(c.name),pill:c.pill??(cards?"Special":"Standard"),moves:(c.moves??[]).slice(0,3),footer:c.footer??{},back:c.back??{type:"default"},cards}}
 
 let cards,slots,n,at=0,busy=false,mode="stack",path=[];
 const patterns={
