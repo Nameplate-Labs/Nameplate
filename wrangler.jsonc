@@ -4,8 +4,17 @@
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
   "keep_vars": true,
+
+  "vars": {
+    "DISCORD_CLIENT_ID": "1585860175061979359"
+  },
+
   "assets": { "directory": "public" },
   "d1_databases": [
-    { "binding": "DB", "database_name": "nameplate", "database_id": "38b6402f-8384-4cd3-8c95-dcdd24aebce7" }
+    {
+      "binding": "DB",
+      "database_name": "nameplate",
+      "database_id": "38b6402f-8384-4cd3-8c95-dcdd24aebce7"
+    }
   ]
 }
